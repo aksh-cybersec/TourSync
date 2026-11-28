@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: toursync
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          image: akshadam18/toursync-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: PORT
+              value: "5000"
+            - name: DB_HOST
+              value: "mysql"
+            - name: DB_USER
+              value: "toursync"
+            - name: DB_PASSWORD
+              value: "Akshada@6024"
+            - name: DB_NAME
+              value: "toursync"
+            - name: JWT_SECRET
+              value: "toursync_secret_key_2024_very_secure"
+            - name: JWT_EXPIRES_IN
+              value: "7d"
+            - name: ADMIN_USERNAME
+              value: "admin"
+            - name: ADMIN_PASSWORD
+              value: "admin123"
+            - name: RAZORPAY_KEY_ID
+              value: "rzp_test_your_key_here"
+            - name: RAZORPAY_KEY_SECRET
+              value: "your_secret_here"
+            - name: CLIENT_URL
+              value: "http://frontend.toursync.svc.cluster.local"
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: toursync
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - port: 5000
+      targetPort: 5000
